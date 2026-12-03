@@ -1,0 +1,47 @@
+// Exercise 0 (given): the gridworld as an MDP. Only the agent acts, every move does what it says. (W is not used yet.)
+// Query: Pmax=? [ !"lava" U "goal" ]   (answer: 1)
+//
+//   x=  1 2 3 4 5 6 7
+// y=1   W . . V V V .        A agent (start), W guard (start), S slippery, V lava, G goal, . floor, # wall
+// y=2   . . A S S S G
+// y=3   . . . V V V .
+
+mdp
+
+// #region grid
+formula blockedNorth = yAgent=1;
+formula blockedEast = xAgent=7;
+formula blockedSouth = yAgent=3;
+formula blockedWest = xAgent=1;
+
+formula slippery = (xAgent=4 & yAgent=2) | (xAgent=5 & yAgent=2) | (xAgent=6 & yAgent=2);
+formula lava     = (xAgent=4 & yAgent=1) | (xAgent=4 & yAgent=3) | (xAgent=5 & yAgent=1) | (xAgent=5 & yAgent=3) | (xAgent=6 & yAgent=1) | (xAgent=6 & yAgent=3);
+formula goal     = (xAgent=7 & yAgent=2);
+formula terminal = lava | goal;
+
+label "lava" = lava;
+label "goal" = goal;
+// #endregion
+
+// #region state
+global xAgent : [1..7] init 3;
+global yAgent : [1..3] init 2;
+// #endregion
+
+// #region agent
+module Agent
+  [North] !terminal -> (yAgent'=blockedNorth ? yAgent : yAgent-1);
+  [East] !terminal -> (xAgent'=blockedEast ? xAgent : xAgent+1);
+  [South] !terminal -> (yAgent'=blockedSouth ? yAgent : yAgent+1);
+  [West] !terminal -> (xAgent'=blockedWest ? xAgent : xAgent-1);
+  [halt] terminal -> true;
+endmodule
+// #endregion
+
+// #region rewards
+rewards "steps"
+  !terminal : 1;
+endrewards
+// #endregion
+
+// Also: R{"steps"}min=? [ F "goal" ]   (answer: 4)
