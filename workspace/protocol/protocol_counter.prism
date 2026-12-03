@@ -1,0 +1,39 @@
+// The protocol with a retry budget: a Counter module synchronizes with Protocol on [retry].
+// Queries: <<ego>> Pmax=? [ F "delivered" ]   (answer: 9/10 for every N)
+//
+smg
+
+const int START     = 0;
+const int TRY       = 1;
+const int LOST      = 2;
+const int FAILED    = 3;
+const int DELIVERED = 4;
+const int N         = 2;   // retry budget
+
+label "delivered" = s=DELIVERED;
+label "failed"    = s=FAILED;
+label "exhausted" = n=N;
+
+module Protocol
+  s : [START..DELIVERED] init START;
+
+  [start] s=START -> (s'=TRY);
+  [slow]  s=TRY   -> 0.9 : (s'=DELIVERED) + 0.1 : (s'=LOST);
+  [fast]  s=TRY   -> 0.8 : (s'=DELIVERED) + 0.2 : (s'=FAILED);
+  [retry] s=LOST  -> (s'=TRY);
+  [drop]  s=LOST  -> (s'=FAILED);
+  [halt]  s=FAILED | s=DELIVERED -> true;
+endmodule
+
+module Counter
+  n : [0..N] init 0;
+
+  [retry] n<N -> (n'=n+1);   // same label as in Protocol: one joint step
+endmodule
+
+player ego
+  [start], [slow], [fast], [halt]
+endplayer
+player env
+  [retry], [drop]
+endplayer

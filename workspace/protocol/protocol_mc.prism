@@ -1,0 +1,10 @@
+dtmc
+const int START=0; const int TRY=1; const int LOST=2; const int FAILED=3; const int DELIVERED=4;
+label "delivered" = s=DELIVERED;
+module Protocol
+  s : [START..DELIVERED] init START;
+  [] s=START -> (s'=TRY);
+  [] s=TRY -> 0.9 : (s'=DELIVERED) + 0.1 : (s'=LOST);
+  [] s=LOST -> 0.5 : (s'=TRY) + 0.5 : (s'=FAILED);
+  [] s=FAILED | s=DELIVERED -> true;
+endmodule

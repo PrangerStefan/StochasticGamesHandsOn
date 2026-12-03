@@ -1,0 +1,31 @@
+// The faulty communication protocol of the model slides, as an SMG (slides: Anatomy ... The Model, All Together).
+// Queries: <<ego>> Pmax=? [ F "delivered" ]   (answer: 9/10: the environment drops in `lost`)
+//
+smg
+
+const int START     = 0;
+const int TRY       = 1;
+const int LOST      = 2;
+const int FAILED    = 3;
+const int DELIVERED = 4;
+
+label "delivered" = s=DELIVERED;
+label "failed"    = s=FAILED;
+
+module Protocol
+  s : [START..DELIVERED] init START;
+
+  [start] s=START -> (s'=TRY);
+  [slow]  s=TRY   -> 0.9 : (s'=DELIVERED) + 0.1 : (s'=LOST);
+  [fast]  s=TRY   -> 0.8 : (s'=DELIVERED) + 0.2 : (s'=FAILED);
+  [retry] s=LOST  -> (s'=TRY);
+  [drop]  s=LOST  -> (s'=FAILED);
+  [halt]  s=FAILED | s=DELIVERED -> true;
+endmodule
+
+player ego
+  [start], [slow], [fast], [halt]
+endplayer
+player env
+  [retry], [drop]
+endplayer

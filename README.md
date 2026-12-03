@@ -75,6 +75,26 @@ The line `Result (for initial states): ...` is the answer.
 
 `tempest --help` lists all options.
 
+## 5. Playground: the communication protocol
+
+`workspace/protocol/` has the faulty communication protocol from the slides in four versions. Play with them
+(change the probabilities, the retry budget `N`, add or remove actions) and compare the answers.
+
+| file | model | query | answer |
+|---|---|---|---|
+| `protocol_mc.prism` | Markov chain | `P=? [ F "delivered" ]` | 18/19 |
+| `protocol_mdp.prism` | MDP (the sender chooses `slow` or `fast`) | `Pmax=? [ F "delivered" ]` | 18/19 |
+| | | `R{"cost"}min=? [ F "done" ]` | 1 |
+| `protocol.prism` | stochastic game, the environment decides in `LOST` | `<<ego>> Pmax=? [ F "delivered" ]` | 9/10 |
+| `protocol_counter.prism` | the same with a retry budget `N` (second module `Counter`) | `<<ego>> Pmax=? [ F "delivered" ]` | 9/10 |
+
+    cd protocol
+    tempest --prism protocol.prism --prop '<<ego>> Pmax=? [ F "delivered" ]'
+    tempest --prism protocol_counter.prism --buildfull      # prints the number of states and transitions
+
+Things to try: why is the answer 9/10 in the game but 18/19 in the MDP? What happens to the answer when `N` grows?
+How many states does `protocol_counter.prism` have for `N = 2`, `5`, `10`?
+
 ## Problems
 
 - Files you create in the container end up owned by root on Linux if you leave out `--user ...`.
