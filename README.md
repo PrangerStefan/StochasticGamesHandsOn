@@ -8,8 +8,8 @@ You edit the model files with your usual editor on your own machine; you run `te
 Install Docker, then (about 1.3 GB):
 
     docker pull ghcr.io/prangerstefan/tempest-hands-on:latest-amd64
-    git clone <THIS REPOSITORY URL>
-    cd tempest-hands-on-student
+    git clone https://github.com/PrangerStefan/StochasticGamesHandsOn.git
+    cd StochasticGamesHandsOn
 
 (or download the repository as a zip from GitHub and unpack it)
 
