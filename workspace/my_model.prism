@@ -1,0 +1,37 @@
+// The map. Use it to write your own modules; the formulas below describe it.
+//
+//    x= 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8
+// y= 1  . . . . . . S S . . . . . . . S S .
+// y= 2  . . . . . . S S . . . . . . . S S S
+// y= 3  S S V V S S V V . . # # . . . V V S
+// y= 4  S S V V S S V V . . # # . . . V V G
+// y= 5  . . V V . . V V . . # # . . . V V S
+// y= 6  . . V V . . V V . . # # . . . V V S
+// y= 7  . . S S . . S S . . S S . . . S S S
+// y= 8  A . S S . . S S . . S S . . . S S S
+// y= 9  S S V V . . # # . . V V S S # # . .
+// y=10  S S V V . . # # . . V V S S # # . .
+// y=11  S S V V . . # # S S V V . . # # . .
+// y=12  S S V V . . # # S S V V . . # # . .
+// y=13  . . S S W . . . . . S S . . . . . .
+// y=14  . . S S . . . . . . S S . . . . . .
+// A agent (start), W guard (start), G goal, V lava, S slippery, # wall, . floor
+//
+// not given: the model type (mdp / smg), the modules, the players, the rewards
+
+formula blockedNorth = ((xAgent>=1 & xAgent<=18) & yAgent=1) | ((xAgent>=11 & xAgent<=12) & (yAgent>=4 & yAgent<=7)) | ((xAgent>=7 & xAgent<=8) & (yAgent>=10 & yAgent<=13)) | ((xAgent>=15 & xAgent<=16) & (yAgent>=10 & yAgent<=13));
+formula blockedEast = (xAgent=18 & (yAgent>=1 & yAgent<=14)) | ((xAgent>=10 & xAgent<=11) & (yAgent>=3 & yAgent<=6)) | ((xAgent>=6 & xAgent<=7) & (yAgent>=9 & yAgent<=12)) | ((xAgent>=14 & xAgent<=15) & (yAgent>=9 & yAgent<=12));
+formula blockedSouth = ((xAgent>=11 & xAgent<=12) & (yAgent>=2 & yAgent<=5)) | ((xAgent>=7 & xAgent<=8) & (yAgent>=8 & yAgent<=11)) | ((xAgent>=15 & xAgent<=16) & (yAgent>=8 & yAgent<=11)) | ((xAgent>=1 & xAgent<=18) & yAgent=14);
+formula blockedWest = (xAgent=1 & (yAgent>=1 & yAgent<=14)) | ((xAgent>=12 & xAgent<=13) & (yAgent>=3 & yAgent<=6)) | ((xAgent>=8 & xAgent<=9) & (yAgent>=9 & yAgent<=12)) | ((xAgent>=16 & xAgent<=17) & (yAgent>=9 & yAgent<=12));
+
+formula slippery = ((xAgent>=7 & xAgent<=8) & (yAgent>=1 & yAgent<=2)) | ((xAgent>=16 & xAgent<=17) & yAgent=1) | ((xAgent>=16 & xAgent<=18) & yAgent=2) | ((xAgent>=1 & xAgent<=2) & (yAgent>=3 & yAgent<=4)) | ((xAgent>=5 & xAgent<=6) & (yAgent>=3 & yAgent<=4)) | (xAgent=18 & yAgent=3) | (xAgent=18 & (yAgent>=5 & yAgent<=6)) | ((xAgent>=3 & xAgent<=4) & (yAgent>=7 & yAgent<=8)) | ((xAgent>=7 & xAgent<=8) & (yAgent>=7 & yAgent<=8)) | ((xAgent>=11 & xAgent<=12) & (yAgent>=7 & yAgent<=8)) | ((xAgent>=16 & xAgent<=18) & (yAgent>=7 & yAgent<=8)) | ((xAgent>=1 & xAgent<=2) & (yAgent>=9 & yAgent<=12)) | ((xAgent>=13 & xAgent<=14) & (yAgent>=9 & yAgent<=10)) | ((xAgent>=9 & xAgent<=10) & (yAgent>=11 & yAgent<=12)) | ((xAgent>=3 & xAgent<=4) & (yAgent>=13 & yAgent<=14)) | ((xAgent>=11 & xAgent<=12) & (yAgent>=13 & yAgent<=14));
+formula lava     = ((xAgent>=3 & xAgent<=4) & (yAgent>=3 & yAgent<=6)) | ((xAgent>=7 & xAgent<=8) & (yAgent>=3 & yAgent<=6)) | ((xAgent>=16 & xAgent<=17) & (yAgent>=3 & yAgent<=6)) | ((xAgent>=3 & xAgent<=4) & (yAgent>=9 & yAgent<=12)) | ((xAgent>=11 & xAgent<=12) & (yAgent>=9 & yAgent<=12));
+formula goal     = (xAgent=18 & yAgent=4);
+// (for the guard exercise: add  formula caught = ...;  and put it into terminal)
+formula terminal = lava | goal;
+
+label "lava" = lava;
+label "goal" = goal;
+
+global xAgent : [1..18] init 1;
+global yAgent : [1..14] init 8;

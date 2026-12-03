@@ -1,7 +1,7 @@
 # Tempest hands-on: gridworld on the command line
 
-Tempest runs in a Docker container (Tempest and tempestpy are already built, nothing to compile).
-You edit the model files with your usual editor on your own machine; you run `tempest` in the container.
+Tempest runs in a Docker container (Tempest is already built, nothing to compile).
+You write the model files with your usual editor on your own machine and run `tempest` in the container.
 
 ## 1. Before the session
 
@@ -27,35 +27,51 @@ Windows (PowerShell), from the repository folder:
 Apple Silicon Macs: the image is for Intel/AMD (amd64) and runs under emulation, so it is slower. Add
 `--platform linux/amd64` right after `docker run`.
 
-You are now in `/workspace`, which is the `workspace/` folder of this repository. Files you edit there
-on your machine are immediately visible in the container, and vice versa. `exit` leaves the container.
+You are now in `/workspace`, the `workspace/` folder of this repository. Files you edit there on your
+machine are immediately visible in the container. `exit` leaves the container.
 
-## 3. The model and the queries
+## 3. The map
 
-    x=  1 2 3 4 5 6 7
-    y=1   W . . V V V .        A agent (start), W guard (start), S slippery, V lava, G goal, . floor
-    y=2   . . A S S S G
-    y=3   . . . V V V .
+    x= 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8
+    y= 1  . . . . . . S S . . . . . . . S S .
+    y= 2  . . . . . . S S . . . . . . . S S S
+    y= 3  S S V V S S V V . . # # . . . V V S
+    y= 4  S S V V S S V V . . # # . . . V V G
+    y= 5  . . V V . . V V . . # # . . . V V S
+    y= 6  . . V V . . V V . . # # . . . V V S
+    y= 7  . . S S . . S S . . S S . . . S S S
+    y= 8  A . S S . . S S . . S S . . . S S S
+    y= 9  S S V V . . # # . . V V S S # # . .
+    y=10  S S V V . . # # . . V V S S # # . .
+    y=11  S S V V . . # # S S V V . . # # . .
+    y=12  S S V V . . # # S S V V . . # # . .
+    y=13  . . S S W . . . . . S S . . . . . .
+    y=14  . . S S . . . . . . S S . . . . . .
+    A agent (start), W guard (start), G goal, V lava, S slippery, # wall, . floor
 
-Open `workspace/my_gridworld.prism` in your editor and read it (`models/ex0_mdp.prism` is an untouched copy).
-In the container:
-
-    tempest --prism my_gridworld.prism --prop 'Pmax=? [ !"lava" U "goal" ]'
-    tempest --prism my_gridworld.prism --prop 'R{"steps"}min=? [ F "goal" ]'
-
-The first is the maximal probability of reaching the goal without touching lava (answer 1), the second the
-minimal expected number of steps (answer 4). The line `Result (for initial states): ...` is the answer.
+`workspace/grid_block.prism` describes this map with PRISM formulas (do not edit it). Copy of it:
+`workspace/my_model.prism`, edit that one. It contains the map only. The model type (`mdp` or `smg`),
+the modules, the players and the rewards are yours to write.
 
 ## 4. Exercises
 
-1. Make the slippery tiles probabilistic. In `my_gridworld.prism` split the agent's commands on slippery tiles:
-   with probability 0.8 the move does what it says, with 0.1 each it slips to one of the two sides. Predict the
-   value of the first query, then run it again.
-2. Change one thing at a time (move the start, make a tile slippery or not, move the lava, change 0.8/0.1/0.1)
-   and predict the new value before you run it.
-3. Sweep the forward probability (needs the 0.8 : / 0.1 : form from exercise 1):
+Run a query in the container like this:
 
-       ./sweep.sh my_gridworld.prism
+    tempest --prism my_model.prism --prop 'Pmax=? [ !"lava" U "goal" ]'
+
+The line `Result (for initial states): ...` is the answer.
+
+1. **Agent on floor.** An MDP with one module for the agent that moves North/East/South/West (use the
+   `blocked...` formulas) and stops in terminal states. Slippery tiles behave like floor.
+   Query: `Pmax=? [ !"lava" U "goal" ]`
+2. **Slippery tiles.** On slippery tiles the move goes forward with probability 0.7 and to the left, right
+   and backwards with 0.1 each. Predict the value, then run it.
+3. **A guard.** Turn it into a stochastic game (`smg`) with two players: `ego` (the agent) and `env` (a guard
+   starting at W that moves like the agent). Ego moves, then the guard moves. The agent is caught if both are in
+   the same cell: add a formula `caught`, a label `"caught"` and put it into `terminal`.
+   Query: `<<ego>> Pmax=? [ !("lava" | "caught") U "goal" ]`
+4. **A faulty guard.** After ego's move a coin decides: with probability q = 0.2 the guard moves in a random
+   direction, otherwise as the adversary. Same query as in 3. Vary q.
 
 `tempest --help` lists all options.
 
